@@ -2,13 +2,13 @@
 <html lang="en">
 
 <!--
-  index.html
-  The home page of peacedot.com.
+  index.html, version 2
+  The home page of peacedot.com, with the big breathing dot.
 
   Read it in this order:
     1. The head     what browsers, Google and link previews read
-    2. The style    colours, sizes, layout and the breathing circle
-    3. The page     the logo, the little description and the links
+    2. The style    colours, sizes and layout
+    3. The page     the logo, the big dot, the little description and the links
     4. The breath   makes the dot breathe when somebody taps it
 -->
 
@@ -43,18 +43,14 @@
   <style>
     /* --- Colours and sizes --- */
     :root {
-      --emerald: #00805A;   /* only the dot wears it */
+      --emerald: #00805A;   /* only our dots wear it */
       --charcoal: #2B2B2B;  /* all the words */
       --pigeon: #8E9EAB;    /* thin lines under the links */
 
-      --edge: clamp(1.5rem, 4vw, 3.5rem);                   /* space around the page */
-      --page: min(100vw - 2 * var(--edge), 84rem);          /* how wide the page is */
-      --logo: min(var(--page), 44rem, 100vh);               /* how wide the logo is */
-    }
-
-    /* On a wide screen the logo takes the left half, so its dot sits in the exact middle. */
-    @media (min-width: 56rem) {
-      :root { --logo: calc(var(--page) / 1.91); }
+      --edge: clamp(1.5rem, 4vw, 3.5rem);              /* space around the page */
+      --page: min(100vw - 2 * var(--edge), 84rem);     /* how wide the page is */
+      --logo: min(var(--page), 34rem);                 /* how wide the logo is */
+      --dot: min(var(--page), 26rem, 78vh);            /* how wide the dot is when it's full */
     }
 
     * { box-sizing: border-box; margin: 0; }
@@ -65,47 +61,22 @@
       font: 400 1.0625rem/1.65 Lexend, system-ui, sans-serif;
     }
 
+    /* On a phone everything stands in one column, in the same order as in the app:
+       the logo, the breathing dot, then the words. */
     main {
       min-height: 100vh;
       min-height: 100svh;   /* the same, but it leaves room for a phone's address bar */
       padding: var(--edge);
       display: grid;
-      grid-template: 1fr auto / var(--page);   /* the logo gets the free space, the rest sits below */
+      grid-template-columns: var(--page);
       justify-content: center;
-      gap: 3rem;
-    }
-
-    /* --- The logo and its dot --- */
-    .hero {
-      min-height: 62vh;
-      min-height: 62svh;
-      display: grid;
       align-content: center;
+      gap: 2.5rem 4rem;
     }
 
-    .logo { position: relative; width: var(--logo); }
-    .logo h1, .logo svg { display: block; width: 100%; }
-
-    /* The dot sits exactly where our logo has it, but it's a real button. */
-    .dot {
-      position: absolute;
-      left: 91.045%;
-      top: 59.046%;
-      width: 8.955%;
-      aspect-ratio: 1;
-      padding: 0;
-      border: 0;
-      border-radius: 50%;
-      background: var(--emerald);
-      cursor: pointer;
-      transition: scale .5s ease;
-      animation: hello 4.5s 1.5s ease-in-out;   /* one quiet breath, to say "tap me" */
-    }
-    .dot::after { content: ""; position: absolute; inset: -1.25rem; border-radius: 50%; } /* easier to tap */
-    .dot:focus-visible { outline: 3px solid var(--charcoal); outline-offset: 5px; }
-    @media (hover: hover) { .dot:hover { scale: 1.15; } }
-
-    @keyframes hello { 35%, 60% { scale: 1.35; } }
+    /* --- The logo --- */
+    .logo { width: var(--logo); }
+    .logo svg { display: block; width: 100%; }
 
     /* The tagline is exactly as wide as the logo. */
     .tagline {
@@ -116,13 +87,35 @@
       white-space: nowrap;
     }
 
-    .hint { margin-top: 2.25rem; }
-
-    /* --- The little description --- */
-    .about {
-      display: grid;
-      gap: 2.5rem;
+    /* --- The breathing dot --- */
+    .dot {
+      position: relative;
+      justify-self: center;
+      width: var(--dot);
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: #FFFFFF;
+      font: inherit;
+      font-size: clamp(1.375rem, calc(var(--dot) * .072), 1.875rem);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
+    /* The green circle rests at 68% of its full size, like in the app. */
+    .green {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--emerald);
+      scale: .68;
+    }
+    .words { position: relative; }
+    .dot:focus-visible { outline: none; }
+    .dot:focus-visible .green { outline: 4px solid var(--charcoal); outline-offset: 6px; }
+
+    /* --- The little description and the links --- */
     .about p { max-width: 34rem; text-wrap: pretty; }
     .about p + p { margin-top: 1rem; }
     .soon { font-weight: 500; }
@@ -133,50 +126,28 @@
     a:hover { text-decoration-color: currentColor; }
     a:focus-visible { outline: 2px solid var(--charcoal); outline-offset: 4px; border-radius: 2px; }
 
-    /* On a wide screen there are two columns, and the second one starts right after the dot.
-       So the hint stands beside the dot, and the links stand under the hint. */
+    /* On a wide screen there are two halves: the logo on the left, and the big dot on the
+       right. The description and the links stand below them. */
     @media (min-width: 56rem) {
-      .hero, .about { grid-template-columns: var(--logo) 1fr; column-gap: 2rem; }
-      .hero { min-height: 0; }
-      .tagline { grid-row: 2; }
-      .hint { margin: 0 0 calc(var(--logo) * .04625 - .825em); align-self: end; }
-    }
-
-    /* --- The breathing circle --- */
-    .breath {
-      position: fixed;
-      inset: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .circle {
-      position: absolute;
-      inset: 0;
-      background: var(--emerald);
-      color: #FFFFFF;
-      clip-path: circle(0);           /* the code in part 4 opens and closes it */
-    }
-    /* The words are written twice in the same place: charcoal on the page, white inside
-       the circle. So they turn white exactly where the green passes over them. */
-    .words {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      font-size: clamp(1.75rem, 6vmin, 3rem);
+      :root {
+        --half: calc((var(--page) - 4rem) / 2);
+        --logo: min(var(--half), 40rem);
+        --dot: min(var(--half), 34rem, max(18rem, 100vh - 20.5rem));   /* leaves room for the words below */
+      }
+      main {
+        grid-template: 1fr auto / var(--half) var(--half);
+        align-content: stretch;
+      }
+      .logo { align-self: center; }
+      .dot { align-self: center; }
     }
 
     /* While the dot breathes, everything else goes quiet. */
-    .hero, .about { transition: opacity .7s ease; }
-    .breathing .hero, .breathing .about { opacity: 0; transition-duration: .35s; }
-    .breathing .breath { visibility: visible; }
-    .breathing .breath > .words { animation: arrive .4s .2s ease both; }
-    @keyframes arrive { from { opacity: 0; } }
+    .logo, .about { transition: opacity .8s ease; }
+    .breathing .logo, .breathing .about { opacity: .12; }
 
     /* Read by search engines and screen readers, but not shown */
     .unseen { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-
-    @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
   </style>
 
   <!-- Our font, Lexend, packed inside the page. The long lines are the font itself.
@@ -194,61 +165,54 @@
 <body>
 <main>
 
-  <!-- The logo. Its dot is a button, and one tap starts one breath. -->
-  <div class="hero">
-    <div class="logo">
-      <h1>
-        <span class="unseen">Peace Dot</span>
-        <svg viewBox="9.8 -70 321.6 71.47" aria-hidden="true">
-          <path fill="#2B2B2B" d="M9.8 0V-70H38.3Q44 -70 48.7 -67.2Q53.3 -64.3 56.1 -59.4Q58.9 -54.5 58.9 -48.5Q58.9 -42.5 56.1 -37.6Q53.3 -32.7 48.7 -29.8Q44 -26.8 38.3 -26.8H20.6V0ZM20.6 -37.2H38.1Q40.8 -37.2 43 -38.8Q45.2 -40.3 46.6 -42.9Q47.9 -45.4 47.9 -48.5Q47.9 -51.6 46.6 -54.1Q45.2 -56.6 43 -58.1Q40.8 -59.6 38.1 -59.6H20.6ZM95.1 1Q87 1 80.8 -2.5Q74.5 -5.9 71 -11.9Q67.4 -17.9 67.4 -25.7Q67.4 -31.9 69.4 -37Q71.4 -42.1 75 -45.9Q78.5 -49.6 83.5 -51.7Q88.4 -53.7 94.2 -53.7Q99.3 -53.7 103.7 -51.8Q108.1 -49.8 111.4 -46.4Q114.6 -43 116.4 -38.4Q118.1 -33.7 118 -28.2L117.9 -23.8H77.7Q78.2 -19.9 79.9 -16.9Q82.2 -12.8 86.4 -10.6Q90.6 -8.4 96.1 -8.4Q100 -8.4 103.4 -9.7Q106.7 -11 110.6 -14.4L115.8 -7.1Q113.4 -4.7 110 -2.9Q106.5 -1.1 102.7 -0.1Q98.8 1 95.1 1ZM78.1 -32H107.5V-32.7Q107.2 -36 105.3 -38.6Q103.4 -41.2 100.5 -42.7Q97.6 -44.2 94.2 -44.2Q88.8 -44.2 85.1 -42.2Q81.4 -40.1 79.5 -36.2Q78.6 -34.3 78.1 -32ZM149.4 1Q142.9 1 137.6 -2.6Q132.2 -6.2 129 -12.4Q125.8 -18.6 125.8 -26.4Q125.8 -34.3 129.1 -40.5Q132.3 -46.6 137.9 -50.1Q143.4 -53.6 150.3 -53.6Q154.4 -53.6 157.8 -52.4Q161.2 -51.2 163.8 -49.1Q166.1 -47.1 167.7 -44.5V-52.5H178.1V0H167.7V-8Q165.8 -5.4 162.9 -3.4Q160.1 -1.4 156.6 -0.2Q153.2 1 149.4 1ZM152.1 -8.5Q156.8 -8.5 160.4 -10.8Q164 -13.1 166.1 -17.2Q168.1 -21.2 168.1 -26.4Q168.1 -31.5 166.1 -35.5Q164 -39.5 160.4 -41.8Q156.8 -44.1 152.1 -44.1Q147.5 -44.1 143.9 -41.8Q140.4 -39.5 138.4 -35.5Q136.3 -31.5 136.3 -26.4Q136.3 -21.2 138.4 -17.2Q140.4 -13.1 143.9 -10.8Q147.5 -8.5 152.1 -8.5ZM214.8 1Q207.5 1 201.8 -2.6Q196 -6.2 192.7 -12.4Q189.3 -18.6 189.3 -26.3Q189.3 -34 192.7 -40.2Q196 -46.4 201.8 -50Q207.5 -53.6 214.8 -53.6Q221.8 -53.6 227.6 -50.8Q233.3 -47.9 236.3 -43L230.6 -36Q229 -38.3 226.5 -40.2Q224 -42.1 221.2 -43.2Q218.4 -44.3 215.8 -44.3Q211 -44.3 207.2 -42Q203.5 -39.6 201.3 -35.5Q199.1 -31.4 199.1 -26.3Q199.1 -21.2 201.4 -17.2Q203.7 -13.1 207.5 -10.7Q211.3 -8.3 215.9 -8.3Q218.6 -8.3 221.2 -9.2Q223.7 -10.1 226.1 -11.9Q228.5 -13.7 230.6 -16.3L236.3 -9.3Q233.1 -4.8 227.2 -1.9Q221.2 1 214.8 1ZM270.5 1Q262.4 1 256.2 -2.5Q249.9 -5.9 246.4 -11.9Q242.8 -17.9 242.8 -25.7Q242.8 -31.9 244.8 -37Q246.8 -42.1 250.4 -45.9Q253.9 -49.6 258.9 -51.7Q263.8 -53.7 269.6 -53.7Q274.7 -53.7 279.1 -51.8Q283.5 -49.8 286.8 -46.4Q290 -43 291.8 -38.4Q293.5 -33.7 293.4 -28.2L293.3 -23.8H253.1Q253.6 -19.9 255.3 -16.9Q257.6 -12.8 261.8 -10.6Q266 -8.4 271.5 -8.4Q275.4 -8.4 278.8 -9.7Q282.1 -11 286 -14.4L291.2 -7.1Q288.8 -4.7 285.4 -2.9Q281.9 -1.1 278.1 -0.1Q274.2 1 270.5 1ZM253.5 -32H282.9V-32.7Q282.6 -36 280.7 -38.6Q278.8 -41.2 275.9 -42.7Q273 -44.2 269.6 -44.2Q264.2 -44.2 260.5 -42.2Q256.8 -40.1 254.9 -36.2Q254 -34.3 253.5 -32Z"/>
-        </svg>
-      </h1>
-      <button class="dot" type="button" aria-label="Take one breath with the dot"></button>
-    </div>
+  <!-- The logo with its tagline -->
+  <div class="logo">
+    <h1>
+      <span class="unseen">Peace Dot</span>
+      <svg viewBox="9.8 -70 321.6 71.47" aria-hidden="true">
+        <path fill="#2B2B2B" d="M9.8 0V-70H38.3Q44 -70 48.7 -67.2Q53.3 -64.3 56.1 -59.4Q58.9 -54.5 58.9 -48.5Q58.9 -42.5 56.1 -37.6Q53.3 -32.7 48.7 -29.8Q44 -26.8 38.3 -26.8H20.6V0ZM20.6 -37.2H38.1Q40.8 -37.2 43 -38.8Q45.2 -40.3 46.6 -42.9Q47.9 -45.4 47.9 -48.5Q47.9 -51.6 46.6 -54.1Q45.2 -56.6 43 -58.1Q40.8 -59.6 38.1 -59.6H20.6ZM95.1 1Q87 1 80.8 -2.5Q74.5 -5.9 71 -11.9Q67.4 -17.9 67.4 -25.7Q67.4 -31.9 69.4 -37Q71.4 -42.1 75 -45.9Q78.5 -49.6 83.5 -51.7Q88.4 -53.7 94.2 -53.7Q99.3 -53.7 103.7 -51.8Q108.1 -49.8 111.4 -46.4Q114.6 -43 116.4 -38.4Q118.1 -33.7 118 -28.2L117.9 -23.8H77.7Q78.2 -19.9 79.9 -16.9Q82.2 -12.8 86.4 -10.6Q90.6 -8.4 96.1 -8.4Q100 -8.4 103.4 -9.7Q106.7 -11 110.6 -14.4L115.8 -7.1Q113.4 -4.7 110 -2.9Q106.5 -1.1 102.7 -0.1Q98.8 1 95.1 1ZM78.1 -32H107.5V-32.7Q107.2 -36 105.3 -38.6Q103.4 -41.2 100.5 -42.7Q97.6 -44.2 94.2 -44.2Q88.8 -44.2 85.1 -42.2Q81.4 -40.1 79.5 -36.2Q78.6 -34.3 78.1 -32ZM149.4 1Q142.9 1 137.6 -2.6Q132.2 -6.2 129 -12.4Q125.8 -18.6 125.8 -26.4Q125.8 -34.3 129.1 -40.5Q132.3 -46.6 137.9 -50.1Q143.4 -53.6 150.3 -53.6Q154.4 -53.6 157.8 -52.4Q161.2 -51.2 163.8 -49.1Q166.1 -47.1 167.7 -44.5V-52.5H178.1V0H167.7V-8Q165.8 -5.4 162.9 -3.4Q160.1 -1.4 156.6 -0.2Q153.2 1 149.4 1ZM152.1 -8.5Q156.8 -8.5 160.4 -10.8Q164 -13.1 166.1 -17.2Q168.1 -21.2 168.1 -26.4Q168.1 -31.5 166.1 -35.5Q164 -39.5 160.4 -41.8Q156.8 -44.1 152.1 -44.1Q147.5 -44.1 143.9 -41.8Q140.4 -39.5 138.4 -35.5Q136.3 -31.5 136.3 -26.4Q136.3 -21.2 138.4 -17.2Q140.4 -13.1 143.9 -10.8Q147.5 -8.5 152.1 -8.5ZM214.8 1Q207.5 1 201.8 -2.6Q196 -6.2 192.7 -12.4Q189.3 -18.6 189.3 -26.3Q189.3 -34 192.7 -40.2Q196 -46.4 201.8 -50Q207.5 -53.6 214.8 -53.6Q221.8 -53.6 227.6 -50.8Q233.3 -47.9 236.3 -43L230.6 -36Q229 -38.3 226.5 -40.2Q224 -42.1 221.2 -43.2Q218.4 -44.3 215.8 -44.3Q211 -44.3 207.2 -42Q203.5 -39.6 201.3 -35.5Q199.1 -31.4 199.1 -26.3Q199.1 -21.2 201.4 -17.2Q203.7 -13.1 207.5 -10.7Q211.3 -8.3 215.9 -8.3Q218.6 -8.3 221.2 -9.2Q223.7 -10.1 226.1 -11.9Q228.5 -13.7 230.6 -16.3L236.3 -9.3Q233.1 -4.8 227.2 -1.9Q221.2 1 214.8 1ZM270.5 1Q262.4 1 256.2 -2.5Q249.9 -5.9 246.4 -11.9Q242.8 -17.9 242.8 -25.7Q242.8 -31.9 244.8 -37Q246.8 -42.1 250.4 -45.9Q253.9 -49.6 258.9 -51.7Q263.8 -53.7 269.6 -53.7Q274.7 -53.7 279.1 -51.8Q283.5 -49.8 286.8 -46.4Q290 -43 291.8 -38.4Q293.5 -33.7 293.4 -28.2L293.3 -23.8H253.1Q253.6 -19.9 255.3 -16.9Q257.6 -12.8 261.8 -10.6Q266 -8.4 271.5 -8.4Q275.4 -8.4 278.8 -9.7Q282.1 -11 286 -14.4L291.2 -7.1Q288.8 -4.7 285.4 -2.9Q281.9 -1.1 278.1 -0.1Q274.2 1 270.5 1ZM253.5 -32H282.9V-32.7Q282.6 -36 280.7 -38.6Q278.8 -41.2 275.9 -42.7Q273 -44.2 269.6 -44.2Q264.2 -44.2 260.5 -42.2Q256.8 -40.1 254.9 -36.2Q254 -34.3 253.5 -32Z"/>
+        <circle cx="317" cy="-13.4" r="14.4" fill="#00805A"/>
+      </svg>
+    </h1>
     <p class="tagline">Pause, breathe, refocus.</p>
-    <p class="hint" hidden>Tap the dot and take one breath.</p>
   </div>
+
+  <!-- The breathing dot. It's a button, and one tap starts one breath. -->
+  <button class="dot" type="button">
+    <span class="green"></span>
+    <span class="words" aria-live="assertive">Tap to breathe</span>
+  </button>
 
   <!-- What the app is, when it comes, and the links -->
   <div class="about">
-    <div>
-      <p>When we’re stressed or anxious, our breathing gets shallow, and most of the time we don’t notice.</p>
-      <p>PeaceDot is a small Android app that reminds you. It plays one soft sound every 30&nbsp;minutes, 1&nbsp;hour or 2&nbsp;hours, with a few words like “Drop shoulders.” Tap its dot, and it guides you through one full breath. At night it stays silent.</p>
-    </div>
-
-    <div>
-      <!-- When the app is out, change this line to a link to its page on Google Play. -->
-      <p class="soon">Coming soon to Google Play.</p>
-      <p>Until then, we’re on <a href="https://www.instagram.com/ipeacedot">Instagram</a>, <a href="https://www.facebook.com/ipeacedot">Facebook</a> and <a href="https://www.tiktok.com/@ipeacedot">TikTok</a>.</p>
-      <p class="small links"><a href="privacy.html">Privacy policy</a> <a href="mailto:hello@peacedot.com">hello@peacedot.com</a></p>
-      <p class="small">PeaceDot isn’t a medical device. For medical advice, please see a doctor.</p>
-    </div>
+    <p>When we’re stressed or anxious, our breathing gets shallow, and most of the time we don’t notice.</p>
+    <p>PeaceDot is a small Android app that reminds you. It plays one soft sound every 30&nbsp;minutes, 1&nbsp;hour or 2&nbsp;hours, with a few words like “Drop shoulders.” Tap its dot, and it guides you through one full breath. At night it stays silent.</p>
   </div>
+
+  <div class="about">
+    <!-- When the app is out, change this line to a link to its page on Google Play. -->
+    <p class="soon">Coming soon to Google Play.</p>
+    <p>Until then, we’re on <a href="https://www.instagram.com/ipeacedot">Instagram</a>, <a href="https://www.facebook.com/ipeacedot">Facebook</a> and <a href="https://www.tiktok.com/@ipeacedot">TikTok</a>.</p>
+    <p class="small links"><a href="privacy.html">Privacy policy</a> <a href="mailto:hello@peacedot.com">hello@peacedot.com</a></p>
+    <p class="small">PeaceDot isn’t a medical device. For medical advice, please see a doctor.</p>
+  </div>
+
 </main>
-
-  <!-- The breathing circle. It stays hidden until the dot is tapped. -->
-  <div class="breath" aria-hidden="true">
-    <p class="words"></p>
-    <div class="circle"><p class="words"></p></div>
-  </div>
-  <p class="unseen spoken" aria-live="assertive"></p>
 
 
   <!-- ============================================================= -->
   <!--  4. The breath                                                 -->
   <!-- ============================================================= -->
   <script>
-    // One breath has three parts of 3 seconds each, the same as in the app.
+    // The same numbers as in the app: 3 parts of 3 seconds, and a dot that rests at 68%.
     const PART = 3000;
+    const RESTING = 0.68;
+    const FULL = 1;
 
     const dot = document.querySelector('.dot');
-    const hint = document.querySelector('.hint');
-    const breath = document.querySelector('.breath');
-    const circle = document.querySelector('.circle');
-    const places = document.querySelectorAll('.words, .spoken');
+    const green = document.querySelector('.green');
+    const words = document.querySelector('.words');
 
-    // The hint only makes sense when this code can run, so the code switches it on.
-    hint.hidden = false;
     dot.addEventListener('click', breathe);
 
     // One whole breath: in, hold, out. A second tap in the middle changes nothing.
@@ -256,44 +220,24 @@
       if (document.body.classList.contains('breathing')) return;
       document.body.classList.add('breathing');
 
-      say('Breathe in');
-      await move(asTheDot(), asTheBigCircle());
+      words.textContent = 'Breathe in';
+      await grow(RESTING, FULL);
 
-      say('Hold');
+      words.textContent = 'Hold';
       await new Promise(done => setTimeout(done, PART));
 
-      // The hint changes now, while it's hidden, so nothing moves when the page comes back.
-      hint.textContent = 'That was one. Tap for another.';
+      words.textContent = 'Breathe out';
+      await grow(FULL, RESTING);
 
-      say('Breathe out');
-      await move(asTheBigCircle(), asTheDot());
-
-      say('');
+      words.textContent = 'Tap to breathe';
       document.body.classList.remove('breathing');
     }
 
-    // Writes the same words on the page, inside the circle, and for screen readers.
-    function say(words) {
-      places.forEach(place => place.textContent = words);
-    }
-
-    // Grows or shrinks the circle in 3 seconds, slowly at both ends like a real breath.
-    function move(from, to) {
-      const steps = [{ clipPath: from }, { clipPath: to }];
+    // Changes the size in 3 seconds, slowly at both ends like a real breath.
+    function grow(from, to) {
+      const steps = [{ scale: from }, { scale: to }];
       const pace = { duration: PART, easing: 'cubic-bezier(.37, 0, .63, 1)', fill: 'forwards' };
-      return circle.animate(steps, pace).finished;
-    }
-
-    // The circle when it's small: exactly over the dot in the logo.
-    function asTheDot() {
-      const box = dot.getBoundingClientRect();
-      return `circle(${box.width / 2}px at ${box.left + box.width / 2}px ${box.top + box.height / 2}px)`;
-    }
-
-    // The circle when it's big: in the middle of the screen.
-    function asTheBigCircle() {
-      const { width, height } = breath.getBoundingClientRect();
-      return `circle(${Math.min(width, height) * 0.38}px at ${width / 2}px ${height / 2}px)`;
+      return green.animate(steps, pace).finished;
     }
   </script>
 </body>
